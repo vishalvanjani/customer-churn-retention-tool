@@ -10,8 +10,8 @@ An applied machine learning system and interactive retention simulator built on 
 
 ## Key Results vs. Baseline
 
-- **77.0% recall on churners at 55.3% precision** (`F1 = 0.644`, `ROC AUC = 0.847`, tuned XGBoost at threshold `0.5641`), compared to **49.8% precision** (`F1 = 0.611`) for the Logistic Regression baseline (**+5.5 pp precision**, **+3.3 pp F1**) and **52.0% precision** (`F1 = 0.631`) for tuned XGBoost at the default `0.50` threshold *(the live Streamlit Cloud runtime selects threshold `0.595` on its newer XGBoost build, yielding **73.5% recall** at **57.9% precision**, `F1 = 0.648`, `+8.1 pp` precision over baseline)*.
-- **2.55x targeting lift:** Contacting the top **20%** highest risk customers captures **51.1%** of all churners; top **30%** captures **66.8%** (`2.23x` lift); top **40%** captures **78.6%** (`1.97x` lift).
+- **73.5% recall on churners at 57.9% precision** (`F1 = 0.648`, `ROC AUC = 0.847`, tuned XGBoost at threshold `0.595`), compared to **49.7% precision** (`F1 = 0.611`) for the Logistic Regression baseline (**+8.1 pp precision**, **+3.7 pp F1**) and **51.5% precision** (`F1 = 0.627`) for tuned XGBoost at the default `0.50` threshold. The baseline has higher recall (79.1%); the tuned model gives up 5.6 points of recall for fewer false alarms. *These are the figures the live app reports. An older XGBoost build selects threshold `0.564` and gives 77.0% recall at 55.3% precision (`F1 = 0.644`).*
+- **2.57x targeting lift:** Contacting the top **20%** highest risk customers captures **51.3%** of all churners; top **30%** captures **66.3%** (`2.21x` lift); top **40%** captures **78.9%** (`1.97x` lift).
 
 ![System Architecture](figures/02_system_architecture.png)
 
@@ -20,7 +20,7 @@ An applied machine learning system and interactive retention simulator built on 
 ## Key Capabilities
 
 - **Five Model Benchmark & Automated Tuning:** Evaluates Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, and XGBoost via stratified 5 fold cross validation (`80/20` stratified split), then runs `GridSearchCV` on the top performer.
-- **Business Aligned Threshold Optimization:** Tunes the decision threshold on the Precision and Recall curve (`0.5641` vs default `0.50`) to maximize F1 while balancing missed churners against false alarms.
+- **Business Aligned Threshold Optimization:** Tunes the decision threshold on the Precision and Recall curve (`0.595` vs default `0.50`) to maximize F1 while balancing missed churners against false alarms.
 - **Individual Customer Explainability:** Uses exact XGBoost feature contributions (`DMatrix(..., pred_contribs=True)`) aggregated back to human readable raw features (e.g., `Contract: Month-to-month`, `Tenure: 2 months`).
 - **Interactive Retention Scenario Simulator:** Re-scores each customer under actionable interventions (1 year and 2 year contracts, Tech Support, Online Security, automatic card billing) and ranks the top risk reducing actions.
 - **Dual Web Runtime:** Run either the **Streamlit app** (`streamlit_app.py`) or the standalone **Python HTTP + HTML/JS app** (`app.py` + `web/index.html`) with local model caching (`cache/model_cache.joblib`).
@@ -35,11 +35,11 @@ An applied machine learning system and interactive retention simulator built on 
 | Decision Tree (at 0.50) | 0.8266 | 0.8286 | 0.7317 | 0.4966 | 0.7914 | 0.6103 |
 | Random Forest (at 0.50) | 0.8468 | 0.8430 | 0.7686 | 0.5456 | 0.7674 | 0.6378 |
 | Gradient Boosting (at 0.50) | 0.8464 | 0.8435 | 0.8006 | 0.6632 | 0.5053 | 0.5736 |
-| XGBoost (Baseline at 0.50) | 0.8458 | 0.8445 | 0.7566 | 0.5277 | 0.7888 | 0.6324 |
-| **XGBoost (Tuned at 0.5641)** | **0.8492** | **0.8471** | **0.7736** | **0.5528** | **0.7701** | **0.6436** |
+| XGBoost (Baseline at 0.50) | 0.8462 | 0.8449 | 0.7516 | 0.5217 | 0.7727 | 0.6228 |
+| **XGBoost (Tuned at 0.595)** | **0.8495** | **0.8474** | **0.7878** | **0.5789** | **0.7353** | **0.6478** |
 
 *Tuned XGBoost hyperparameters:* `max_depth=3`, `learning_rate=0.02`, `n_estimators=300` (`scale_pos_weight=2.769`).  
-*Confusion Matrix at `0.5641`:* `TP = 288`, `FP = 233`, `FN = 86`, `TN = 802`.
+*Confusion Matrix at `0.595`:* `TP = 275`, `FP = 200`, `FN = 99`, `TN = 835`.
 
 | ROC Curves | Threshold Performance | Cumulative Gains |
 |---|---|---|

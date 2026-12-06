@@ -168,6 +168,8 @@ comp_df: pd.DataFrame = rt["comparison"]
 lr_row = comp_df.loc[comp_df["Model"] == "Logistic Regression (Baseline)"].iloc[0]
 xgb_row = comp_df.loc[comp_df["Model"] == "XGBoost (Tuned)"].iloc[0]
 
+top20 = rt["gains"].iloc[1]  # second row of the gains table is the top 20%
+
 st.title("Customer Churn & Retention Engine")
 st.caption("IBM Telco Customer Churn (n = 7,043) · Tuned XGBoost · Individual Customer Drivers · Retention Scenario Simulator")
 
@@ -176,7 +178,7 @@ st.info(
     f"**{xgb_row['Precision']*100:.1f}% precision** (F1 **{xgb_row['F1']:.3f}**, ROC AUC **{xgb_row['ROC AUC']:.3f}**), "
     f"compared to **{lr_row['Precision']*100:.1f}% precision** (F1 **{lr_row['F1']:.3f}**) for the Logistic Regression baseline "
     f"(**+{(xgb_row['Precision'] - lr_row['Precision'])*100:.1f} pp precision**, **+{(xgb_row['F1'] - lr_row['F1']):.3f} F1**). "
-    "Targeting the top 20% highest risk customers captures **51.1%** of all churners (**2.55x lift**)."
+    f"Targeting the top 20% highest risk customers captures **{top20['Churners Captured']}** of all churners (**{top20['Lift']} lift**)."
 )
 
 tab1, tab2, tab3, tab4 = st.tabs([
@@ -199,7 +201,7 @@ with tab1:
         f"{xgb_row['F1']:.3f}",
         f"+{(xgb_row['F1'] - lr_row['F1']):.3f} vs {lr_row['F1']:.3f} LR",
     )
-    c4.metric("Top 20% Targeting Capture", "51.1%", "2.55x lift over random")
+    c4.metric("Top 20% Targeting Capture", top20["Churners Captured"], f"{top20['Lift']} lift over random")
 
     st.subheader("Churn Rate by Customer Segment")
     col_a, col_b = st.columns(2)
